@@ -1,6 +1,6 @@
 /* 名片內容都在這裡。改文字後執行 node source/build.js 重新產生圖片 */
 const CONFIG = {
-  LIFF_ID: "",     // LINE Developers 取得，例：1234567890-abcdefgh
+  LIFF_ID: "2013383712-HTXtxTpV",     // LINE Developers 取得，例：1234567890-abcdefgh
   TEL_URL: "tel:0423147800",
   LINE_URL: "https://line.me/ti/p/6CXbs0xbto",    // 加好友連結
   MAP_URL: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("台中市西屯區天水西六街18號"),
