@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電子名片</title>
+<script src="content.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#1b1b1b;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+#row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px;scrollbar-width:none}
+.b{flex:0 0 min(300px,82vw);scroll-snap-align:center;border-radius:20px;overflow:hidden;background:#ffffff;display:flex;flex-direction:column}
+.b>img{width:100%;aspect-ratio:3/4;display:block}.d{background:#0a1f3a;color:#c9d6e5;font-size:13px;line-height:1.5;padding:15px;min-height:69px}
+.f{padding:12px 10px}.n{text-align:center;color:#53657a;font-size:12px;margin-bottom:6px}.r{display:flex;gap:5px;margin-bottom:5px}
+button{flex:1;width:100%;height:60px;border-radius:30px;border:1px solid #24507f;background:linear-gradient(90deg,#24507f,#14345c);color:#fff;font:700 12px/1.3 inherit;font-family:inherit;cursor:pointer}
+button.l{color:#14345c;background:linear-gradient(90deg,#ffc53d,#ffc53d);border-color:#ffc53d}button:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+button img{display:block;width:21px;height:21px;margin:0 auto 3px}
+#t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#222;padding:10px 16px;border-radius:10px;font-size:14px;width:max-content;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}#t.on{opacity:1}
+</style></head><body><main id="row"></main><div id="t" role="status"></div>
+<script>
+document.title=CONFIG.ALT;
+const $=s=>document.querySelector(s),N=CONFIG.CARDS.length;
+const img=n=>window.INLINE?INLINE[n]:"img/"+n;
+const BTN=[["tel","立即來電","TEL_URL"],["line","LINE","LINE_URL"],["map","地圖導航","MAP_URL"]];
+$("#row").innerHTML=CONFIG.CARDS.map((d,i)=>`<article class="b"><img src="${img(`card${i+1}.jpg`)}" alt="名片第 ${i+1} 頁"><div class="d">${d}</div><div class="f"><div class="n">${i+1} / ${N}</div><div class="r">${BTN.map(([k,t,u])=>`<button class="${k==="line"?"l":""}" data-u="${u}"><img src="${img(`icon-${k}.png`)}" alt="">${t}</button>`).join("")}</div><button data-share><img src="${img("icon-card.png")}" alt="">分享名片</button></div></article>`).join("");
+let tm;function toast(m){$("#t").textContent=m;$("#t").classList.add("on");clearTimeout(tm);tm=setTimeout(()=>$("#t").classList.remove("on"),2600)}
+
+function buildFlex(base,C=CONFIG){
+  const btn=(k,t,uri)=>({type:"box",layout:"vertical",flex:1,height:"60px",cornerRadius:"30px",borderWidth:"1px",
+    borderColor:k==="line"?"#ffc53d":"#24507f",justifyContent:"center",alignItems:"center",spacing:"3px",
+    background:{type:"linearGradient",angle:"90deg",startColor:k==="line"?"#ffc53d":"#24507f",endColor:k==="line"?"#ffc53d":"#14345c"},
+    contents:[{type:"image",url:base+`img/icon-${k}.png`,size:"21px",aspectRatio:"1:1"},{type:"text",text:t,color:k==="line"?"#14345c":"#ffffff",size:"xs",weight:"bold",align:"center"}],
+    ...(uri?{action:{type:"uri",label:t,uri}}:{})});
+  return {type:"flex",altText:C.ALT,contents:{type:"carousel",contents:C.CARDS.map((d,i)=>({type:"bubble",size:"mega",
+    hero:{type:"image",url:base+`img/card${i+1}.jpg`,size:"full",aspectRatio:"3:4",aspectMode:"cover"},
+    body:{type:"box",layout:"vertical",backgroundColor:"#0a1f3a",paddingAll:"15px",height:"72px",contents:[{type:"text",text:d,color:"#c9d6e5",size:"sm",wrap:true}]},
+    footer:{type:"box",layout:"vertical",backgroundColor:"#ffffff",paddingAll:"10px",spacing:"5px",contents:[
+      {type:"text",text:`${i+1} / ${C.CARDS.length}`,size:"xs",color:"#53657a",align:"center"},
+      {type:"box",layout:"horizontal",spacing:"5px",contents:BTN.map(([k,t,u])=>btn(k,t,C[u]))},
+      {type:"box",layout:"horizontal",contents:[btn("card","分享名片",C.LIFF_ID?`https://liff.line.me/${C.LIFF_ID}?share=1`:"")]}]}}))}};
+}
+async function share(){
+  if(!CONFIG.LIFF_ID)return toast("預覽版：設定 LIFF ID 後即可分享");
+  try{await ready;
+    if(!liff.isLoggedIn())return liff.login({redirectUri:location.href});
+    if(!liff.isApiAvailable("shareTargetPicker"))return toast("請更新 LINE，或確認已開啟 shareTargetPicker");
+    const r=await liff.shareTargetPicker([buildFlex(new URL(".",location.href.split(/[?#]/)[0]).href)]);
+    if(r)toast("名片已送出");
+  }catch(e){toast("分享失敗："+e.message)}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if("share" in b.dataset)return share();
+  const u=CONFIG[b.dataset.u];u?(u.startsWith("tel:")?location.href=u:window.open(u,"_blank","noopener")):toast("尚未設定這個按鈕的連結")});
+let ready;
+if(CONFIG.LIFF_ID){ready=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://static.line-scdn.net/liff/edge/2/sdk.js";s.onload=()=>liff.init({liffId:CONFIG.LIFF_ID}).then(ok,no);s.onerror=()=>no(Error("無法載入 LINE SDK"));document.head.append(s)});
+  ready.then(()=>{if(new URLSearchParams(location.search).get("share"))share()},e=>toast("LINE 初始化失敗："+e.message))}
+</script></body></html>
