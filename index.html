@@ -23,7 +23,7 @@ document.title=CONFIG.ALT;
 const $=s=>document.querySelector(s),N=CONFIG.CARDS.length;
 const img=n=>window.INLINE?INLINE[n]:"img/"+n;
 const BTN=[["tel","立即來電","TEL_URL"],["line","LINE","LINE_URL"],["map","地圖導航","MAP_URL"]];
-$("#row").innerHTML=CONFIG.CARDS.map((d,i)=>`<article class="b"><img src="${img(`card${i+1}.jpg`)}" alt="名片第 ${i+1} 頁"><div class="d">${d}</div><div class="f"><div class="n">${i+1} / ${N}</div><div class="r">${BTN.map(([k,t,u])=>`<button class="${k==="line"?"l":""}" data-u="${u}"><img src="${img(`icon-${k}.png`)}" alt="">${t}</button>`).join("")}</div><button data-share><img src="${img("icon-card.png")}" alt="">分享名片</button></div></article>`).join("");
+$("#row").innerHTML=CONFIG.CARDS.map((d,i)=>`<article class="b"><img src="${img(`card${CONFIG.IMAGES[i]}.jpg`)}" alt="名片第 ${i+1} 頁"><div class="d">${d}</div><div class="f"><div class="n">${i+1} / ${N}</div><div class="r">${BTN.map(([k,t,u])=>`<button class="${k==="line"?"l":""}" data-u="${u}"><img src="${img(`icon-${k}.png`)}" alt="">${t}</button>`).join("")}</div><button data-share><img src="${img("icon-card.png")}" alt="">分享名片</button></div></article>`).join("");
 let tm;function toast(m,keep){$("#t").textContent=m;$("#t").classList.add("on");clearTimeout(tm);if(!keep)tm=setTimeout(()=>$("#t").classList.remove("on"),2600)}
 
 function buildFlex(base,C=CONFIG){
@@ -33,7 +33,7 @@ function buildFlex(base,C=CONFIG){
     contents:[{type:"image",url:base+`img/icon-${k}.png`,size:"21px",aspectRatio:"1:1"},{type:"text",text:t,color:k==="line"?"#14345c":"#ffffff",size:"xs",weight:"bold",align:"center"}],
     ...(uri?{action:{type:"uri",label:t,uri}}:{})});
   return {type:"flex",altText:C.ALT,contents:{type:"carousel",contents:C.CARDS.map((d,i)=>({type:"bubble",size:"mega",
-    hero:{type:"image",url:base+`img/card${i+1}.jpg`,size:"full",aspectRatio:"3:4",aspectMode:"cover"},
+    hero:{type:"image",url:base+`img/card${C.IMAGES[i]}.jpg`,size:"full",aspectRatio:"3:4",aspectMode:"cover"},
     body:{type:"box",layout:"vertical",backgroundColor:"#0a1f3a",paddingAll:"15px",height:"72px",contents:[{type:"text",text:d,color:"#c9d6e5",size:"sm",wrap:true}]},
     footer:{type:"box",layout:"vertical",backgroundColor:"#ffffff",paddingAll:"10px",spacing:"5px",contents:[
       {type:"text",text:`${i+1} / ${C.CARDS.length}`,size:"xs",color:"#53657a",align:"center"},
